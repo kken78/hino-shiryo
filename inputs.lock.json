@@ -3,7 +3,7 @@
   "inputs": [
     {
       "repo": "kken78/hino-town-docs",
-      "commit": "d535955b57c05ebc5fe4d1e553d47869141e697e",
+      "commit": "b0b7c4ae9f4abdef699d3cf6969bcc7183ad73e4",
       "paths": [
         "data/sources.tsv",
         "data/text/"
@@ -11,7 +11,7 @@
     },
     {
       "repo": "kken78/shiga-hino-plans",
-      "commit": "5e2d38e562e8d725f4b120ef50cec94ce95e00e9",
+      "commit": "863b0c6f830c275424e3d547f121970d974c2368",
       "paths": [
         "data/manifest.json",
         "data/sources_index.tsv",
