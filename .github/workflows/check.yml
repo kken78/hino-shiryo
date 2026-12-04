@@ -2,6 +2,7 @@
 # プルリクエストと main への push のたびに、inputs.lock.json の commit の材料で tools/build_data.py を実行し、
 # 作り直した data/ がコミットされたものと一致するかを確かめる。
 # 材料は hino-town-docs と shiga-hino-plans。道具は commit の中身を git から読むので、取り出しは commit を1つ取れればよい。
+# 更新情報の行（updates.tsv）の形も、hino-portal の tools/updates.py --lint で確かめる。
 name: check
 
 on:
@@ -71,6 +72,11 @@ jobs:
         run: |
           git clone --depth 1 https://github.com/kken78/hino-portal.git /tmp/hino-portal
           python3 /tmp/hino-portal/shared/check.py --fonts --hyoki index.html
+
+      # 更新情報の行の書き方は hino-portal DESIGN.md 2.6
+      - name: 更新情報の行（updates.tsv）の形（hino-portal の tools/updates.py --lint）
+        working-directory: hino-shiryo
+        run: python3 /tmp/hino-portal/tools/updates.py --lint updates.tsv
 
       - uses: actions/setup-node@v7
         with:
