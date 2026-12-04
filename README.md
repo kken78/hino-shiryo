@@ -48,6 +48,7 @@
 | data/t-<名前>.js | ページごとの本文の文字（探すための形。DESIGN.md ADR-2）。計画と年ごとに分け、1.5MB を目安にさらに分けています。道具が作ります |
 | inputs.lock.json | 材料のリポジトリと commit |
 | tools/build_data.py | 材料から `data/` を作る道具 |
+| updates.tsv | ポータルのトップの「更新情報」に出す行（hino-portal DESIGN.md 2.6） |
 
 ## 作り直し方
 
@@ -60,12 +61,13 @@ python3 tools/build_data.py --src <材料を並べたフォルダ>
 
 台帳のページ数と、取り出した文字を改ページで分けた数が合わないなど、決まりに合わないものが1つでもあれば、`data/` を書き出さずに終了コード 1 で止まります。
 
-材料の版を上げるときは、`inputs.lock.json` の commit を直して道具を実行し、`inputs.lock.json` と `data/` を同じコミットに入れます。
+材料の版を上げるときは、`inputs.lock.json` の commit を直して道具を実行し、`inputs.lock.json` と `data/` を同じコミットに入れます。資料を追加・更新したときは、`updates.tsv` の先頭（見出し行のすぐ下）に、date を空にして「〜を追加しました。」の形の行を足します（hino-portal DESIGN.md 2.6）。
 
 PR を作ったときと main に push したときは、GitHub Actions（`.github/workflows/check.yml`）が次のことを確かめます。
 
 - lock の commit の材料で作り直した `data/` が、コミットされたものと一致すること
 - hino-portal の共通の部品と文字の大きさの検査（`shared/check.py`・`shared/check_mobile.mjs`）を通ること
+- `updates.tsv` の形が合っていること（hino-portal の `tools/updates.py --lint`）
 
 ## ライセンス
 
