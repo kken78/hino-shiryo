@@ -3,7 +3,7 @@
   "inputs": [
     {
       "repo": "kken78/hino-town-docs",
-      "commit": "b0b7c4ae9f4abdef699d3cf6969bcc7183ad73e4",
+      "commit": "e5efa10c76682e8fff77d0c4cc460b0d2d99ec5b",
       "paths": [
         "data/sources.tsv",
         "data/text/"
