@@ -39,6 +39,7 @@ CATS = [
     ("bosai", "防災"),
     ("tokei", "統計と一覧"),
     ("kaiken", "記者会見"),
+    ("column", "町長コラム"),
     ("koho", "広報ひの"),
 ]
 CAT_NAME = dict(CATS)

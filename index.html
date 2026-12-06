@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>町の資料 横断検索｜日野町データポータル（非公式）</title>
-<meta name="description" content="日野町のホームページで公開されている資料（計画、予算・決算、財政、広報ひの、審議会、記者会見など）の本文から、言葉を入れて探せます。非公式。">
+<meta name="description" content="日野町のホームページで公開されている資料（計画、予算・決算、財政、広報ひの、審議会、記者会見、町長コラムなど）の本文から、言葉を入れて探せます。非公式。">
 <!-- portal-shared:css start --><style>/* 日野町データポータル 共通の部品（見出し・ナビ・ページの見出し・フッター）。
    正本は hino-portal/shared/shell.css。各ページはこれを <style> に写し、CI で同じであることを確かめる（DESIGN.md 9.1）。
    文字の大きさは --portal-fs-sub 14px・--portal-fs 16px・--portal-fs-h1 18px・--portal-fs-h3 20px・--portal-fs-h2 24px の5段階だけ（DESIGN.md 5.2）。色は 3章の藍と朱。書体は端末のもの（5.1）。
@@ -96,8 +96,8 @@ mark{background:#FFE58A;color:inherit;padding:0 1px}
 <div class="portal-page"><div class="portal-wrap">
 <p class="portal-area">資料</p>
 <h1 class="portal-title">町の資料 横断検索</h1>
-<p class="portal-lead">日野町のホームページで公開されている資料（計画、予算・決算、財政、広報ひの、審議会、記者会見など）<span id="ndocs"></span>件の本文から、言葉を入れて探せます。結果のページ番号を押すと、町のホームページの PDF がそのページで開きます。</p>
-<p class="portal-asof"><span id="asof">2026年12月3日</span>時点の資料を収録しています。会議録は「<a href="https://kken78.github.io/hino-council-search/">会議録 横断検索</a>」で探せます。</p>
+<p class="portal-lead">日野町のホームページで公開されている資料（計画、予算・決算、財政、広報ひの、審議会、記者会見、町長コラムなど）<span id="ndocs"></span>件の本文から、言葉を入れて探せます。結果のページ番号を押すと、町のホームページの PDF がそのページで開きます。</p>
+<p class="portal-asof"><span id="asof">2026年12月7日</span>時点の資料を収録しています。会議録は「<a href="https://kken78.github.io/hino-council-search/">会議録 横断検索</a>」で探せます。</p>
 </div></div>
 <main class="portal-wrap">
 <div class="box">
@@ -123,7 +123,7 @@ mark{background:#FFE58A;color:inherit;padding:0 1px}
 <dl>
 <dt>このページについて</dt><dd><p>このページは、滋賀県日野町 政策参与の東健二郎が、個人として作成した試作です。日野町の公式のサイトではなく、町の見解を示すものでもありません。</p><p>町のホームページの資料から機械で取り出した本文の文字を、ページごとに分けて探せるようにしています。結果の前後の文は、全角と半角をそろえ、空白と改行を除いた形で出しています。</p></dd>
 <dt>出典</dt><dd>日野町ホームページで公開されている資料（PDF・Excel・ホームページの記事）。資料の一覧と、資料から取り出した文字は、<a href="https://github.com/kken78/hino-town-docs">hino-town-docs</a>（計画は <a href="https://github.com/kken78/shiga-hino-plans">shiga-hino-plans</a>）に置いています。各資料へのリンクは結果にあります。</dd>
-<dt>資料の時点</dt><dd>2026年12月3日時点で、町のホームページから集めた資料を収録しています。資料ごとの取得日は、hino-town-docs と shiga-hino-plans の一覧にあります。町のホームページでの掲載が終わった資料は、理由を確かめるまで本文では探していません。</dd>
+<dt>資料の時点</dt><dd>2026年12月7日時点で、町のホームページから集めた資料を収録しています。資料ごとの取得日は、hino-town-docs と shiga-hino-plans の一覧にあります。町のホームページでの掲載が終わった資料は、理由を確かめるまで本文では探していません。</dd>
 <dt>注意</dt><dd><p>内容の正確性を保証するものではありません。最新・正確な情報は日野町の公式ページでご確認ください。</p></dd>
 <dt>データ</dt><dd><a href="https://github.com/kken78/hino-shiryo/tree/main/data">data/</a>（このページで使うデータ）、<a href="https://github.com/kken78/hino-shiryo/blob/main/inputs.lock.json">inputs.lock.json</a>（収録した資料の版の記録）</dd>
 <dt>ソースコード</dt><dd><a href="https://github.com/kken78/hino-shiryo">kken78/hino-shiryo</a>（GitHub）</dd>
@@ -177,7 +177,36 @@ const dkey=d=>(d.d||d.y||'');
 // 題を見出しに分ける。広報ひのは「／」でつないだ記事の見出し（ADR-7）。ほかは題と副題を1つに
 const heads=d=>d.c==='koho'?d.t.split('／').map(x=>x.trim()).filter(Boolean):[d.t+(d.sub||'')];
 const kohoName=d=>{const m=/^(\d{4})-(\d{2})/.exec(d.d||'');return '広報ひの '+(m?(+m[1])+'年'+(+m[2])+'月号':'')+(d.no?'（No.'+d.no+'）':'');};
-function hl(t){let x=esc(t);[...words].sort((a,b)=>b.length-a.length).forEach(w=>{const ew=esc(w);x=x.split(ew).join('\u0001'+ew+'\u0002');});return x.replace(/\u0001/g,'<mark>').replace(/\u0002/g,'</mark>');}
+/* 印の付け方 start：当たり方（nz）と同じ形で探し、当たった範囲を元の字のまま示す（ADR-9） */
+// 元の字を、NFKC で前後の字とまとまるところごとに区切り、形をそろえた字の1つずつが元のどこから来たかを持つ
+function nzMap(s){
+  const cs=[...s];let out='',from=[],to=[],pos=0;
+  for(let i=0;i<cs.length;){
+    let seg=cs[i],j=i+1;
+    while(j<cs.length&&(seg+cs[j]).normalize('NFKC')!==seg.normalize('NFKC')+cs[j].normalize('NFKC')){seg+=cs[j];j++;}
+    const p=seg.normalize('NFKC').replace(/\s+/g,'');
+    for(let k=0;k<p.length;k++){from.push(pos);to.push(pos+seg.length);}
+    out+=p;pos+=seg.length;i=j;
+  }
+  return {out,from,to};
+}
+// 探した言葉の当たった範囲（元の字の位置）。重なりはまとめる
+function marks(s){
+  if(!words.length)return [];
+  const m=nzMap(s),r=[];
+  words.forEach(w=>{for(let k=m.out.indexOf(w);k>=0;k=m.out.indexOf(w,k+1))r.push([m.from[k],m.to[k+w.length-1]]);});
+  r.sort((a,b)=>a[0]-b[0]);
+  const g=[];r.forEach(x=>{if(g.length&&x[0]<=g[g.length-1][1])g[g.length-1][1]=Math.max(g[g.length-1][1],x[1]);else g.push(x.slice());});
+  return g;
+}
+// s を、off から始まる位置として、範囲 r に印を付けて書く
+function render(s,r,off){
+  let x='',p=0;
+  r.forEach(([a,b])=>{const st=Math.max(a-off,p),e=Math.min(b-off,s.length);if(e<=st)return;x+=esc(s.slice(p,st))+'<mark>'+esc(s.slice(st,e))+'</mark>';p=e;});
+  return x+esc(s.slice(p));
+}
+const hl=t=>render(t,marks(t),0);
+/* 印の付け方 end */
 function run(resetPage){
   words=$('w').value.split(/[\s　]+/).map(nz).filter(Boolean);
   const c=$('c').value,y=$('y').value,o=$('o').value;const all=[];
@@ -224,7 +253,10 @@ function show(){
   const part=rows.slice(page*PER,page*PER+PER);
   $('res').innerHTML=part.map(({i,hits,tm})=>{
     const d=D[i];
-    const ttl=d.c==='koho'?esc(kohoName(d)):esc(d.t)+(d.sub?'<span class="sub">　'+esc(d.sub)+'</span>':'');
+    // 資料名の中の言葉の印（ADR-9）。題と副題は続けて探し、表示は分けて書く
+    const tr=d.c==='koho'?[]:marks(d.t+(d.sub||''));
+    const ttl=d.c==='koho'?esc(kohoName(d)):render(d.t,tr,0)+(d.sub?'<span class="sub">　'+render(d.sub,tr,d.t.length)+'</span>':'');
+    const marked=d.c==='koho'?heads(d).some(t=>marks(t).length):tr.length>0;
     const head=(d.k==='gone'||!d.u)?ttl:'<a href="'+esc(d.u)+'">'+ttl+'</a>';
     const meta=[CN[d.c],d.y?d.y+'年度':'',d.d||'',(FMT[d.f]||d.f)+(d.b?' '+fmtB(d.b):'')];
     if(d.k==='image')meta.push('画像だけの資料のため、本文では探せません');
@@ -233,7 +265,7 @@ function show(){
     let h='<div class="doc"><h2>'+head+'</h2>';
     if(d.c==='koho')h+='<ul class="kiji">'+heads(d).map(t=>{const x=nz(t),on=words.length&&words.every(w=>x.includes(w));return '<li'+(on?' class="on"':'')+'>'+(words.length?hl(t):esc(t))+'</li>';}).join('')+'</ul>';
     h+='<p class="meta">'+meta.filter(Boolean).map(esc).join('　')+'</p>';
-    if(words.length&&!hits.length&&tm)h+='<p class="hit">'+(d.c==='koho'?'記事の見出しに見つかりました':'タイトルに見つかりました')+'</p>';
+    if(words.length&&tm&&!marked)h+='<p class="hit">資料名に見つかりました</p>';
     h+=hits.slice(0,3).map(j=>'<p class="hit">'+(d.u?'<a href="'+esc(link(d,j))+'">'+esc(label(d,j))+'</a>':'<span class="pl">'+esc(label(d,j))+'</span>')+snip(T[i][j])+'</p>').join('');
     if(hits.length>3){const more=hits.slice(3,33);h+='<p class="hit">ほかに '+more.map(j=>'<a href="'+esc(link(d,j))+'">'+esc(label(d,j))+'</a>').join('')+(hits.length>33?'ほか '+(hits.length-33)+'ページ':'')+'</p>';}
     return h+'</div>';
