@@ -1,9 +1,9 @@
 {
-  "note": "tools/build_data.py が読む材料。リポジトリごとに commit を1つ決め、その commit の中身を git から読む。2026-11-10 に、各リポジトリの main の HEAD で固定した（hino-town-docs は台帳に removed などの列が入った d535955）。",
+  "note": "tools/build_data.py が読む材料。リポジトリごとに commit を1つ決め、その commit の中身を git から読む。hino-town-docs は 2026-12-08 に 8335b96 に上げた（2026-12-03 に取り込んだ広報ひのの14本の文字の作り直し）。shiga-hino-plans は 2026-11-10 に固定した 863b0c6 のまま。",
   "inputs": [
     {
       "repo": "kken78/hino-town-docs",
-      "commit": "e5efa10c76682e8fff77d0c4cc460b0d2d99ec5b",
+      "commit": "8335b965b51ad968c653043103bd8901cfd1b072",
       "paths": [
         "data/sources.tsv",
         "data/text/"
