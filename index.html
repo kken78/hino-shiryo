@@ -107,7 +107,7 @@ mark{background:#FFE58A;color:inherit;padding:0 1px}
 <label class="sr" for="y">年度</label><select id="y"><option value="">すべての年度</option></select>
 <button>探す</button>
 </form>
-<p class="note">空白で区切ると、すべての言葉を含むページを探します。全角と半角、改行の位置の違い、数字の間のカンマ（8,189 と 8189）の有無は無視して探します。本文の文字は PDF から機械で取り出したもので、読み取りの誤りや欠けがあることがあります。文字の入っていない、画像だけの資料（<span id="nimg"></span>件）は、本文では探せません。計画には年度を付けていないので、年度で絞ると計画は出ません。</p>
+<p class="note">空白で区切ると、すべての言葉を含むページを探します。全角と半角、英字の大文字と小文字、改行の位置の違い、数字の間のカンマ（8,189 と 8189）の有無は無視して探します。本文の文字は PDF から機械で取り出したもので、読み取りの誤りや欠けがあることがあります。文字の入っていない、画像だけの資料（<span id="nimg"></span>件）は、本文では探せません。計画には年度を付けていないので、年度で絞ると計画は出ません。</p>
 </div>
 <div class="box">
 <p class="load" id="load" aria-live="polite"></p>
@@ -137,7 +137,7 @@ mark{background:#FFE58A;color:inherit;padding:0 1px}
 const S=window.SHIRYO,D=S.docs,T={},PER=20;
 const $=id=>document.getElementById(id);
 const nz=s=>s.normalize('NFKC').replace(/\s+/g,'');
-/* 数字の間のカンマ start：あってもなくても当たるようにする（ADR-10）。本文は変えずに、数字と数字の間にカンマがあってもなくてもよい形で探す */
+/* 数字の間のカンマと英字の大文字・小文字 start：数字の間のカンマは、あってもなくても当たるようにする（ADR-10）。英字の大文字と小文字は区別しない（ADR-11）。本文は変えずに、探す言葉の側を、そろえて探す形にする */
 const RX={},RT={};
 // 言葉 w を探す形。数字の間にカンマを入れた言葉は、その位置のカンマだけを、あってもなくてもよいとする。入れていない言葉は、数字と数字の間のどこにあってもよいとする
 function rx(w){
@@ -145,21 +145,22 @@ function rx(w){
     const q=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),c=[...w],dg=ch=>/\d/.test(ch||'');
     if(/\d,\d/.test(w))RX[w]=c.map((ch,i)=>ch===','&&dg(c[i-1])&&dg(c[i+1])?',?':q(ch)).join('');
     else if(/\d\d/.test(w))RX[w]=c.map((ch,i)=>q(ch)+(dg(ch)&&dg(c[i+1])?',?':'')).join('');
+    else if(w.toLowerCase()!==w.toUpperCase())RX[w]=c.map(q).join('');   // 英字のある言葉（ADR-11）
     else RX[w]=null;
   }
   return RX[w];
 }
 // x の中に言葉 w があるか
-const has=(x,w)=>{const p=rx(w);if(!p)return x.includes(w);return (RT[w]||(RT[w]=new RegExp(p))).test(x);};
+const has=(x,w)=>{const p=rx(w);if(!p)return x.includes(w);return (RT[w]||(RT[w]=new RegExp(p,'i'))).test(x);};
 // x の from から先で、言葉 w が当たる最初の所（[位置, 長さ]）。無ければ null
 function find(x,w,from){
   const p=rx(w);
   if(!p){const k=x.indexOf(w,from);return k<0?null:[k,w.length];}
-  const r=new RegExp(p,'g');r.lastIndex=from;const m=r.exec(x);return m?[m.index,m[0].length]:null;
+  const r=new RegExp(p,'gi');r.lastIndex=from;const m=r.exec(x);return m?[m.index,m[0].length]:null;
 }
 // 範囲の重なりをまとめる
 function merge(r){r.sort((a,b)=>a[0]-b[0]);const g=[];r.forEach(x=>{if(g.length&&x[0]<=g[g.length-1][1])g[g.length-1][1]=Math.max(g[g.length-1][1],x[1]);else g.push(x.slice());});return g;}
-/* 数字の間のカンマ end */
+/* 数字の間のカンマと英字の大文字・小文字 end */
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 const CN=Object.fromEntries(S.cats);
 const fmtB=b=>b>=1e6?(b/1e6).toFixed(1)+'MB':Math.max(1,Math.round(b/1e3))+'KB';
