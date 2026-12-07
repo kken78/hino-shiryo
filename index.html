@@ -107,7 +107,7 @@ mark{background:#FFE58A;color:inherit;padding:0 1px}
 <label class="sr" for="y">年度</label><select id="y"><option value="">すべての年度</option></select>
 <button>探す</button>
 </form>
-<p class="note">空白で区切ると、すべての言葉を含むページを探します。全角と半角、改行の位置の違いは無視して探します。本文の文字は PDF から機械で取り出したもので、読み取りの誤りや欠けがあることがあります。文字の入っていない、画像だけの資料（<span id="nimg"></span>件）は、本文では探せません。計画には年度を付けていないので、年度で絞ると計画は出ません。</p>
+<p class="note">空白で区切ると、すべての言葉を含むページを探します。全角と半角、改行の位置の違い、数字の間のカンマ（8,189 と 8189）の有無は無視して探します。本文の文字は PDF から機械で取り出したもので、読み取りの誤りや欠けがあることがあります。文字の入っていない、画像だけの資料（<span id="nimg"></span>件）は、本文では探せません。計画には年度を付けていないので、年度で絞ると計画は出ません。</p>
 </div>
 <div class="box">
 <p class="load" id="load" aria-live="polite"></p>
@@ -137,6 +137,29 @@ mark{background:#FFE58A;color:inherit;padding:0 1px}
 const S=window.SHIRYO,D=S.docs,T={},PER=20;
 const $=id=>document.getElementById(id);
 const nz=s=>s.normalize('NFKC').replace(/\s+/g,'');
+/* 数字の間のカンマ start：あってもなくても当たるようにする（ADR-10）。本文は変えずに、数字と数字の間にカンマがあってもなくてもよい形で探す */
+const RX={},RT={};
+// 言葉 w を探す形。数字の間にカンマを入れた言葉は、その位置のカンマだけを、あってもなくてもよいとする。入れていない言葉は、数字と数字の間のどこにあってもよいとする
+function rx(w){
+  if(!(w in RX)){
+    const q=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),c=[...w],dg=ch=>/\d/.test(ch||'');
+    if(/\d,\d/.test(w))RX[w]=c.map((ch,i)=>ch===','&&dg(c[i-1])&&dg(c[i+1])?',?':q(ch)).join('');
+    else if(/\d\d/.test(w))RX[w]=c.map((ch,i)=>q(ch)+(dg(ch)&&dg(c[i+1])?',?':'')).join('');
+    else RX[w]=null;
+  }
+  return RX[w];
+}
+// x の中に言葉 w があるか
+const has=(x,w)=>{const p=rx(w);if(!p)return x.includes(w);return (RT[w]||(RT[w]=new RegExp(p))).test(x);};
+// x の from から先で、言葉 w が当たる最初の所（[位置, 長さ]）。無ければ null
+function find(x,w,from){
+  const p=rx(w);
+  if(!p){const k=x.indexOf(w,from);return k<0?null:[k,w.length];}
+  const r=new RegExp(p,'g');r.lastIndex=from;const m=r.exec(x);return m?[m.index,m[0].length]:null;
+}
+// 範囲の重なりをまとめる
+function merge(r){r.sort((a,b)=>a[0]-b[0]);const g=[];r.forEach(x=>{if(g.length&&x[0]<=g[g.length-1][1])g[g.length-1][1]=Math.max(g[g.length-1][1],x[1]);else g.push(x.slice());});return g;}
+/* 数字の間のカンマ end */
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 const CN=Object.fromEntries(S.cats);
 const fmtB=b=>b>=1e6?(b/1e6).toFixed(1)+'MB':Math.max(1,Math.round(b/1e3))+'KB';
@@ -194,10 +217,8 @@ function nzMap(s){
 function marks(s){
   if(!words.length)return [];
   const m=nzMap(s),r=[];
-  words.forEach(w=>{for(let k=m.out.indexOf(w);k>=0;k=m.out.indexOf(w,k+1))r.push([m.from[k],m.to[k+w.length-1]]);});
-  r.sort((a,b)=>a[0]-b[0]);
-  const g=[];r.forEach(x=>{if(g.length&&x[0]<=g[g.length-1][1])g[g.length-1][1]=Math.max(g[g.length-1][1],x[1]);else g.push(x.slice());});
-  return g;
+  words.forEach(w=>{for(let h=find(m.out,w,0);h;h=find(m.out,w,h[0]+1))r.push([m.from[h[0]],m.to[h[0]+h[1]-1]]);});
+  return merge(r);
 }
 // s を、off から始まる位置として、範囲 r に印を付けて書く
 function render(s,r,off){
@@ -213,9 +234,9 @@ function run(resetPage){
   D.forEach((d,i)=>{
     if(y&&yearOf(d)!==y)return;
     if(!words.length){all.push({i,hits:[],tm:false});return;}
-    const tm=heads(d).some(t=>{const x=nz(t);return words.every(w=>x.includes(w));});
+    const tm=heads(d).some(t=>{const x=nz(t);return words.every(w=>has(x,w));});
     const hits=[];const p=T[i];
-    if(p)p.forEach((t,j)=>{if(words.every(w=>t.includes(w)))hits.push(j);});
+    if(p)p.forEach((t,j)=>{if(words.every(w=>has(t,w)))hits.push(j);});
     if(hits.length||tm)all.push({i,hits,tm});
   });
   // 分類ごとの件数（分類の絞り込みを除く。ADR-6）
@@ -235,11 +256,10 @@ function run(resetPage){
   show();writeState();
 }
 function snip(t){
-  const w=words[0],i=t.indexOf(w),s=Math.max(0,i-30),e=Math.min(t.length,i+w.length+50);
-  let x=esc(t.slice(s,e));
-  [...words].sort((a,b)=>b.length-a.length).forEach(w=>{const ew=esc(w);x=x.split(ew).join('\u0001'+ew+'\u0002');});
-  x=x.replace(/\u0001/g,'<mark>').replace(/\u0002/g,'</mark>');
-  return (s>0?'…':'')+x+(e<t.length?'…':'');
+  const h=find(t,words[0],0)||[0,0],s=Math.max(0,h[0]-30),e=Math.min(t.length,h[0]+h[1]+50);
+  const c=t.slice(s,e),r=[];
+  words.forEach(w=>{for(let k=find(c,w,0);k;k=find(c,w,k[0]+1))r.push([k[0],k[0]+k[1]]);});
+  return (s>0?'…':'')+render(c,merge(r),0)+(e<t.length?'…':'');
 }
 function link(d,j){
   if(!d.u)return '';
@@ -263,7 +283,7 @@ function show(){
     if(d.k==='gone')meta.push('町のホームページでの掲載が終わった資料のため、本文では探していません');
     if(d.r)meta.push('町のホームページでの掲載が終わった資料（'+d.r+' に確認）。'+(d.u?'リンク先は、Webアーカイブ（ホームページの保存サービス）に残っている写しです':'保存版が無いのでリンクはありません'));
     let h='<div class="doc"><h2>'+head+'</h2>';
-    if(d.c==='koho')h+='<ul class="kiji">'+heads(d).map(t=>{const x=nz(t),on=words.length&&words.every(w=>x.includes(w));return '<li'+(on?' class="on"':'')+'>'+(words.length?hl(t):esc(t))+'</li>';}).join('')+'</ul>';
+    if(d.c==='koho')h+='<ul class="kiji">'+heads(d).map(t=>{const x=nz(t),on=words.length&&words.every(w=>has(x,w));return '<li'+(on?' class="on"':'')+'>'+(words.length?hl(t):esc(t))+'</li>';}).join('')+'</ul>';
     h+='<p class="meta">'+meta.filter(Boolean).map(esc).join('　')+'</p>';
     if(words.length&&tm&&!marked)h+='<p class="hit">資料名に見つかりました</p>';
     h+=hits.slice(0,3).map(j=>'<p class="hit">'+(d.u?'<a href="'+esc(link(d,j))+'">'+esc(label(d,j))+'</a>':'<span class="pl">'+esc(label(d,j))+'</span>')+snip(T[i][j])+'</p>').join('');
